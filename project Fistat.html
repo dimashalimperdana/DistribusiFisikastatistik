@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Multiplicity W - Statistik Maxwell-Boltzmann</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .levels-container {
+            margin-top: 20px;
+        }
+        
+        .level {
+            background-color: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .level-header {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .level-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .calculation-steps {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .step {
+            margin-bottom: 10px;
+        }
+        
+        .final-result {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .total-macrostate {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fadbd8;
+            border-radius: 4px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .info-box {
+            background-color: #d6eaf8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .state-results {
+            margin-top: 20px;
+        }
+        
+        .state-result {
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #e8f4fc;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .state-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        @media (max-width: 768px) {
+            .level-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kalkulator Multiplicity W</h1>
+            <p class="subtitle">Statistik Maxwell-Boltzmann dengan Total Makrostate</p>
+        </header>
+        
+        <div class="content">
+            <div class="info-box">
+                <p><strong>Rumus Multiplicity W:</strong> \( W = N! \times \prod_{i} \frac{g_i^{N_i}}{N_i!} \)</p>
+                <p><strong>Total Makrostate Ω:</strong> \( \Omega = W_1 + W_2 + W_3 + \ldots \)</p>
+                <p>Di mana:<br>
+                - \( N \) = Total partikel<br>
+                - \( N_i \) = Jumlah partikel pada tingkat energi ke-i<br>
+                - \( g_i \) = Degenerasi tingkat energi ke-i</p>
+            </div>
+            
+            <div class="form-section">
+                <h2>Input Data</h2>
+                
+                <div class="form-group">
+                    <label for="N">Total Partikel (N):</label>
+                    <input type="number" id="N" min="1" placeholder="Masukkan total jumlah partikel" value="10">
+                </div>
+                
+                <div class="form-group">
+                    <label for="numStates">Jumlah Keadaan (Makrostate):</label>
+                    <input type="number" id="numStates" min="1" max="10" value="3" placeholder="Jumlah keadaan">
+                </div>
+                
+                <div id="statesContainer" class="levels-container">
+                    <!-- Input untuk setiap keadaan akan di-generate di sini -->
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="addState()">Tambah Keadaan</button>
+                    <button class="btn-secondary" onclick="removeState()">Kurangi Keadaan</button>
+                    <button class="btn-success" onclick="calculateAllW()">Hitung Semua W</button>
+                    <button class="btn-danger" onclick="resetForm()">Reset</button>
+                </div>
+            </div>
+            
+            <div id="result" class="result">
+                <h2>Hasil Perhitungan</h2>
+                <div id="stateResults" class="state-results">
+                    <!-- Hasil untuk setiap keadaan akan ditampilkan di sini -->
+                </div>
+                <div id="calculationDetails" class="calculation-steps">
+                    <!-- Detail perhitungan akan ditampilkan di sini -->
+                </div>
+                <div id="totalMacrostate" class="total-macrostate">
+                    <!-- Total makrostate akan ditampilkan di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStates = 3;
+
+        // Inisialisasi form
+        function initializeStates() {
+            const numStates = parseInt(document.getElementById('numStates').value);
+            if (numStates < currentStates) {
+                removeStates(currentStates - numStates);
+            } else if (numStates > currentStates) {
+                addStates(numStates - currentStates);
+            }
+            currentStates = numStates;
+        }
+
+        function generateStateInputs() {
+            const statesContainer = document.getElementById('statesContainer');
+            statesContainer.innerHTML = '';
+            
+            for (let i = 1; i <= currentStates; i++) {
+                const stateDiv = document.createElement('div');
+                stateDiv.className = 'level';
+                stateDiv.innerHTML = `
+                    <div class="level-header">
+                        <span>Keadaan ${i} (W${i})</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="numLevels${i}">Jumlah Tingkat Energi untuk W${i}:</label>
+                        <input type="number" id="numLevels${i}" min="1" max="5" value="${i === 1 ? 3 : i === 2 ? 2 : 3}" placeholder="Jumlah tingkat energi">
+                    </div>
+                    <div id="levelsContainer${i}" class="levels-container">
+                        <!-- Input untuk tingkat energi akan di-generate di sini -->
+                    </div>
+                `;
+                statesContainer.appendChild(stateDiv);
+            }
+            
+            // Generate level inputs for each state
+            for (let i = 1; i <= currentStates; i++) {
+                generateLevelInputsForState(i);
+            }
+        }
+
+        function generateLevelInputsForState(stateIndex) {
+            const numLevels = parseInt(document.getElementById(`numLevels${stateIndex}`).value) || 3;
+            const levelsContainer = document.getElementById(`levelsContainer${stateIndex}`);
+            levelsContainer.innerHTML = '';
+            
+            for (let j = 1; j <= numLevels; j++) {
+                const levelDiv = document.createElement('div');
+                levelDiv.className = 'level';
+                levelDiv.style.backgroundColor = '#f0f7ff';
+                levelDiv.style.padding = '15px';
+                levelDiv.style.marginBottom = '10px';
+                levelDiv.style.borderRadius = '6px';
+                levelDiv.innerHTML = `
+                    <div class="level-header">
+                        <span>Tingkat Energi ${j}</span>
+                    </div>
+                    <div class="level-content">
+                        <div>
+                            <label for="N${stateIndex}_${j}">Jumlah Partikel (N${stateIndex}${j}):</label>
+                            <input type="number" id="N${stateIndex}_${j}" min="0" placeholder="N${stateIndex}${j}" 
+                                   value="${getDefaultValue(stateIndex, j, 'N')}">
+                        </div>
+                        <div>
+                            <label for="g${stateIndex}_${j}">Degenerasi (g${stateIndex}${j}):</label>
+                            <input type="number" id="g${stateIndex}_${j}" min="1" 
+                                   value="${getDefaultValue(stateIndex, j, 'g')}" placeholder="g${stateIndex}${j}">
+                        </div>
+                    </div>
+                `;
+                levelsContainer.appendChild(levelDiv);
+            }
+        }
+
+        function getDefaultValue(stateIndex, levelIndex, type) {
+            // Nilai default untuk contoh
+            if (stateIndex === 1) {
+                if (levelIndex === 1) return type === 'N' ? 4 : 2;
+                if (levelIndex === 2) return type === 'N' ? 3 : 3;
+                if (levelIndex === 3) return type === 'N' ? 3 : 1;
+            } else if (stateIndex === 2) {
+                if (levelIndex === 1) return type === 'N' ? 5 : 2;
+                if (levelIndex === 2) return type === 'N' ? 5 : 3;
+            } else if (stateIndex === 3) {
+                if (levelIndex === 1) return type === 'N' ? 6 : 2;
+                if (levelIndex === 2) return type === 'N' ? 2 : 3;
+                if (levelIndex === 3) return type === 'N' ? 2 : 1;
+            }
+            return type === 'N' ? 2 : 1;
+        }
+
+        function addState() {
+            currentStates++;
+            document.getElementById('numStates').value = currentStates;
+            generateStateInputs();
+        }
+
+        function removeState() {
+            if (currentStates > 1) {
+                currentStates--;
+                document.getElementById('numStates').value = currentStates;
+                generateStateInputs();
+            }
+        }
+
+        function addStates(count) {
+            for (let i = 0; i < count; i++) {
+                addState();
+            }
+        }
+
+        function removeStates(count) {
+            for (let i = 0; i < count; i++) {
+                removeState();
+            }
+        }
+
+        // Event listener untuk perubahan jumlah tingkat energi pada setiap keadaan
+        document.addEventListener('change', function(e) {
+            if (e.target.id && e.target.id.startsWith('numLevels')) {
+                const stateIndex = parseInt(e.target.id.replace('numLevels', ''));
+                generateLevelInputsForState(stateIndex);
+            }
+        });
+
+        // Fungsi faktorial
+        function factorial(n) {
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // Hitung semua W
+        function calculateAllW() {
+            const N = parseInt(document.getElementById('N').value);
+            if (isNaN(N) || N <= 0) {
+                showError('Masukkan total partikel (N) yang valid!');
+                return;
+            }
+
+            const stateResults = [];
+            let totalOmega = 0;
+            let detailsHTML = '';
+
+            // Hitung W untuk setiap keadaan
+            for (let i = 1; i <= currentStates; i++) {
+                let totalNi = 0;
+                const terms = [];
+                let productGiNi = 1;
+                let productNiFactorial = 1;
+
+                // Dapatkan jumlah tingkat energi untuk keadaan ini
+                const numLevels = parseInt(document.getElementById(`numLevels${i}`).value) || 1;
+
+                // Kumpulkan data dari setiap tingkat energi
+                for (let j = 1; j <= numLevels; j++) {
+                    const Ni = parseInt(document.getElementById(`N${i}_${j}`).value) || 0;
+                    const gi = parseInt(document.getElementById(`g${i}_${j}`).value) || 1;
+                    
+                    totalNi += Ni;
+                    terms.push({
+                        level: j,
+                        Ni: Ni,
+                        gi: gi,
+                        giNi: Math.pow(gi, Ni),
+                        niFactorial: factorial(Ni)
+                    });
+                    
+                    productGiNi *= Math.pow(gi, Ni);
+                    productNiFactorial *= factorial(Ni);
+                }
+
+                // Validasi: total Ni harus sama dengan N
+                if (totalNi !== N) {
+                    showError(`Error pada W${i}: Total N<sub>i</sub> (${totalNi}) tidak sama dengan N (${N})!`);
+                    return;
+                }
+
+                // Hitung W menggunakan rumus: W = N! × ∏(g_i^{N_i} / N_i!)
+                const NFactorial = factorial(N);
+                const W = NFactorial * (productGiNi / productNiFactorial);
+                
+                stateResults.push({
+                    state: i,
+                    W: W,
+                    terms: terms,
+                    productGiNi: productGiNi,
+                    productNiFactorial: productNiFactorial,
+                    NFactorial: NFactorial
+                });
+                
+                totalOmega += W;
+            }
+
+            // Tampilkan hasil untuk setiap keadaan
+            let stateResultsHTML = '<h3>Hasil untuk Setiap Keadaan:</h3>';
+            stateResults.forEach(result => {
+                stateResultsHTML += `
+                    <div class="state-result">
+                        <div class="state-header">
+                            <span>W${result.state} = ${result.W.toExponential(4)}</span>
+                            <span>Atau: ${result.W.toLocaleString()}</span>
+                        </div>
+                        <div class="step">N! = ${N}! = ${result.NFactorial.toLocaleString()}</div>
+                        <div class="step">∏(g<sub>i</sub><sup>N<sub>i</sub></sup>) = ${result.productGiNi.toLocaleString()}</div>
+                        <div class="step">∏(N<sub>i</sub>!) = ${result.productNiFactorial.toLocaleString()}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('stateResults').innerHTML = stateResultsHTML;
+
+            // Tampilkan total makrostate
+            document.getElementById('totalMacrostate').innerHTML = `
+                <h2>Total Makrostate Ω = W₁ + W₂ + ... + W${currentStates}</h2>
+                <h1>Ω = ${totalOmega.toExponential(4)}</h1>
+                <p>Atau: ${totalOmega.toLocaleString()}</p>
+            `;
+            
+            document.getElementById('result').classList.add('show');
+        }
+
+        function showError(message) {
+            document.getElementById('stateResults').innerHTML = 
+                `<div class="error">${message}</div>`;
+            document.getElementById('totalMacrostate').innerHTML = '';
+            document.getElementById('result').classList.add('show');
+        }
+
+        function resetForm() {
+            document.getElementById('N').value = '10';
+            document.getElementById('numStates').value = '3';
+            currentStates = 3;
+            generateStateInputs();
+            document.getElementById('result').classList.remove('show');
+        }
+
+        // Event listener untuk perubahan jumlah keadaan
+        document.getElementById('numStates').addEventListener('change', initializeStates);
+
+        // Inisialisasi awal
+        generateStateInputs();
+    </script>
+</body>
+</html>
